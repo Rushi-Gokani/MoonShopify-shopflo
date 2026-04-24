@@ -1,0 +1,278 @@
+
+
+<style>
+  .mobile-container {
+  display: none;
+}
+
+.mobile-container .main-energy {
+  background-image: url("https://cdn.shopify.com/s/files/1/0600/9343/1908/files/tdsmidjourney2_a_space_backdrop_with_stars__some_celestial_bodi_eb5b7255-88f4-4f3c-93ab-6048d3593b3d.png");
+  background-size: cover;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 90px 5%;
+
+  & .drinks {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  & .static-column {
+    flex: 0 0 100%;
+    backdrop-filter: blur(10px);
+    padding: 22px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    max-width: 47%;
+    border-top: 2px solid white;
+    border-bottom: 2px solid white;
+    border-right: 2px solid white;
+  }
+
+  & .slider-container {
+    overflow: hidden;
+    width: 100%;
+  }
+
+  & .slider {
+    display: flex;
+    width: 300%;
+    transition: transform 0.5s ease-in-out;
+  }
+
+  & .custom-drink {
+    flex: 0 0 33.33%;
+    backdrop-filter: blur(10px);
+    padding: 22px 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    max-width: 100%;
+    border-top: 2px solid white;
+    border-bottom: 2px solid white;
+    border-right: 2px solid white;
+  }
+
+  &  h3, p,
+  .custom-blur {
+    color: white;
+  }
+
+  & .custom-drink-name {
+    height: 89px;
+    font-size: 20px;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 26px;
+    letter-spacing: 1px;
+    margin-top: 0px;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  & .custom-drink-info {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+
+  & #logo-white {
+    background-color: white;
+  }
+
+  & h3 {
+    margin-bottom: 5px;
+    margin-top: 30px;
+  }
+
+  & .custom-blur {
+    filter: blur(1);
+  }
+
+  & .info-bottom {
+    margin-top: 30px;
+  }
+
+  & .custom-drink span {
+    font-size: 15px;
+  }
+  & .custom-blur h2.drink-name {
+      color: #fff;
+  }
+  & .controls {
+    display: flex;
+    justify-content: space-between;
+    position: absolute;
+    z-index: 99;
+    top: 65px;
+    right: 21px;
+  }
+
+  & .custom-control {
+    cursor: pointer;
+    font-size: 36px;
+    color: white;
+  }
+
+  .mobile {
+    display: none;
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .mobile-container {
+    display: block;
+    & .main-energy{
+      & .drinks {
+        flex-direction: column;
+        width: 100%;
+      }
+  
+  
+      & .slider {
+        width: 100%;
+      }
+  
+      & .custom-drink {
+        flex: 0 0 100%;
+        border-right: none;
+        position: relative;
+        padding: 22px 10px;
+      } 
+    }
+  }
+    & #logo-white{
+      & .custom-drink-name, & .custom-drink-info{
+      color: #000 !important;
+      }
+    }
+  }
+</style>
+<div class="mobile-container">
+    <div class="main-energy">
+      <div class="static-column drink" id="logo-white">
+        <h2 class="custom-drink-name" style="color: #000;"></h2>
+        <h3 class="custom-drink-info">Dietary Suitability</h3>
+        <h3 class="custom-drink-info">Added Sugar</h3>
+        <h3 class="custom-drink-info">Sweetness Source</h3>
+        <h3 class="custom-drink-info">Dietary Fibers</h3>
+        <h3 class="custom-drink-info">Artificial Ingredients</h3>
+        <h3 class="custom-drink-info">Protein & Fats</h3>
+      </div>
+      <div class="slider-container">
+        <div class="slider mobile_slider">
+          <div class="custom-drink drink custom-blur">
+            <h2 class="custom-drink-name"><img src="https://themoonstore.in/cdn/shop/files/Untitled_512_x_512_px.png?v=1665764264&width=70" alt="Moon Enery bar | The Moon Store "></h2>
+            <h3 class="custom-drink-info">Gluten-free, vegan options avaliable</h3>
+            <h3 class="custom-drink-info">0g</h3>
+            <h3 class="custom-drink-info">Natural sweetness from dates and fruits</h3>
+            <h3 class="custom-drink-info">High in dietary fiber (3-4g)</h3>
+            <h3 class="custom-drink-info">No artificial ingredients</h3>
+            <h3 class="custom-drink-info">Contains natural Proteins and Healthy Fats.</h3>
+          </div>
+          <div class="custom-drink custom-blur drink">
+            <!-- Content for the second slide in the slider -->
+            <h2 class="custom-drink-name">Typical Chocolate Bars / Energy Bars</h2>
+            <h3 class="custom-drink-info">Often contains gluten and animal products</h3>
+            <h3 class="custom-drink-info">10-15g</h3>
+            <h3 class="custom-drink-info">Refined sugar and artifical sweeeteners</h3>
+            <h3 class="custom-drink-info">Low in dietary fiber (1-2g)</h3>
+            <h3 class="custom-drink-info">Contains artificial flavors and preservatives</h3>
+            <h3 class="custom-drink-info">High in saturated Fats.</h3>
+          </div>
+        </div>
+        <div class="controls">
+          <!-- <div class="custom-control" onclick="prevSlide()">❮</div> -->
+          <div class="custom-control" onclick="nextSlide()">❯</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <script defer>
+    let currentSlide = 0;
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % 2;
+      updateSlider();
+    };
+    function prevSlide() {
+      currentSlide = (currentSlide - 1 + 4) % 2;
+      updateSlider();
+    };
+   function updateSlider() {
+      const slider = document.querySelector(".slider.mobile_slider");
+      if (!slider) {
+          console.error('Slider element not found!');
+          return;
+      }else{
+        const slideWidth = document.querySelector(".custom-drink").offsetWidth;
+        const newPosition = -currentSlide * slideWidth;
+        slider.classList.add('leftHiddenSlide');
+        slider.style.transform = `translateX(${newPosition}px)`;
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        function syncColumnHeights() {
+            var columns = document.querySelectorAll('.drink'); // Corrected to select .drink elements as columns
+            var rowCount = columns[0].children.length; // Get the number of cells in the first column
+
+            // Check if all columns have the same number of cells
+            var allSameLength = Array.from(columns).every(function (column) {
+                return column.children.length === rowCount;
+            });
+
+            if (!allSameLength) {
+                console.error('Columns do not have the same number of cells.');
+                return; // Exit if columns are not of equal length
+            }
+
+            // Iterate over each row
+            for (var i = 0; i < rowCount; i++) {
+                var maxHeight = 0;
+
+                // Find the maximum height of the cells in the current row
+                columns.forEach(function (column) {
+                    var cell = column.children[i]; // Corrected the typo from chil to children
+                    var cellHeight = cell.offsetHeight; // Get the height of the cell
+                    if (cellHeight > maxHeight) {
+                        maxHeight = cellHeight;
+                    }
+                });
+
+                // Set all cells in the current row to the maximum height
+                columns.forEach(function (column) {
+                    column.children[i].style.height = maxHeight + 'px';
+                });
+            }
+        }
+
+        syncColumnHeights();
+
+        window.addEventListener('resize', syncColumnHeights);
+        // document.querySelectorAll(".custom-control").forEach(button => {
+        //   button.addEventListener("click", () => {
+        //     console.log('Button Clicked!')
+        //     if (button.classList.contains("next")) {
+        //       console.log('next found!')
+        //       nextSlide();
+        //     } else {
+        //       console.log('prev found!')
+        //       prevSlide();
+        //     }
+        //   });
+        // });
+    });
+    </script>
+    
+{% schema %}
+{
+"name": "Mobile Energy Bar Slider",
+"settings": [],
+"presets": [
+{
+"name": "Mobile Energy Bar Slider",
+"category": "ADVANCED LAYOUT"
+}
+]
+}
+{% endschema %}

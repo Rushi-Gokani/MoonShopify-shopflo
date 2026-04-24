@@ -1,0 +1,289 @@
+
+
+
+<div class="custom-container"> 
+  <div class="main-hydro">
+    <div class="static-section" id="logo-white" style="background-color:white;">
+      <!-- Content for the static column -->
+      <!-- <h2 class="custom-product-name"><img src="https://themoonstore.in/cdn/shop/files/Untitled_512_x_512_px.png?v=1665764264&width=70" alt=""></h2> -->
+      <h2 class="drink-name"> <img src="https://themoonstore.in/cdn/shop/files/Untitled_512_x_512_px.png?v=1665764264&width=70" alt="" style="max-width:50px;"> CRISPY CORN
+          <div class="bottom-txt">Per 100g</div>
+      </h2>
+      <p class="drink-info"> <h3>410.7 </h3><span> Energy </span> </p>
+      <p class="drink-info"> <h3>9.2 </h3><span> Total Fat(g) </span> </p>
+      <p class="drink-info"> <h3>69.69</h3><span> Carbohydrates(g) </span> </p>
+      <p class="drink-info"> <h3>12.29</h3><span> Protein(g) </span> </p>
+      <p class="drink-info"> <h3>1820 </h3><span> Sodium(mg) </span> </p>
+    </div>
+    <div class="carousel-container">
+      <div class="carousel">
+        <!-- Carousel container for the other three columns -->
+        <div class="custom-product custom-opacity">
+          <!-- Content for the first slide in the carousel -->
+          <h2 class="drink-name">FRIED POTATO CHIPS
+            <div class="bottom-txt">Per 100g</div>
+          </h2>
+          <p class="drink-info"><h3>537 </h3><span> Energy </span></p>
+          <p class="drink-info"> <h3>33.1 </h3><span> Total Fat(g) </span> </p>
+          <p class="drink-info"> <h3>53 </h3><span> Carbohydrates(g)</span> </p>
+          <p class="drink-info"> <h3>6.7 </h3><span> Protein(g) </span> </p>
+          <p class="drink-info"> <h3>643 </h3><span> Sodium(mg) </span> </p>
+          <!-- <p class="drink-info info-bottom">Unbalanced electrolytes (low sodium, high sugar and potassium)</p> -->
+        </div>
+        <div class="custom-product custom-opacity">
+          <!-- Content for the second slide in the carousel -->
+          <h2 class="drink-name">FLAVOURED POPCORN
+            <div class="bottom-txt">Per 100g</div>
+          </h2>
+          <p class="drink-info"><h3>571.2 </h3><span> Energy </span> </p>
+          <p class="drink-info"><h3>39.3 </h3><span>Total Fat(g) </span> </p>
+          <p class="drink-info"><h3>50 </h3><span> Carbohydrates(g) </span></p>
+          <p class="drink-info"><h3>7.1 </h3><span> Protein(g) </span> </p>
+          <p class="drink-info"><h3>728.3 </h3><span> Sodium(mg)</span> </p>
+          <!-- <p class="drink-info info-bottom">Synthetic ingredients and added sugars</p> -->
+        </div>
+        <div class="custom-product custom-opacity">
+          <!-- Content for the third slide in the carousel -->
+          <h2 class="drink-name">BAKED POTATO CHIPS
+            <div class="bottom-txt">Per 100g</div>
+          </h2>
+          <p class="drink-info"> <h3>497 </h3> <span>Energy </span></p>
+          <p class="drink-info"> <h3>23.4 </h3><span> Total Fat(g) </span> </p>
+          <p class="drink-info"> <h3>67 </h3><span> Carbohydrates(g) </span> </p>
+          <p class="drink-info"> <h3>4.9 </h3><span> Protein(g) </span> </p>
+          <p class="drink-info"> <h3>820 </h3><span>Sodium(mg)</span> </p>
+          <!-- <p class="drink-info info-bottom">Synthetic ingredients and added sugars</p> -->
+        </div>
+      </div>
+      <div class="controls">
+        <!-- <div class="custom-control" onclick="prevSlide()">❮</div> -->
+        <div class="custom-control" onclick="nextSlide()"> <img src="https://cdn.shopify.com/s/files/1/0600/9343/1908/files/right.png?v=1707937077" style="filter:invert(1); max-width:36px;"> </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+{% schema %}
+{
+"name": "mobile-slider-corn",
+"settings": [],
+"presets": [
+{
+"name": "mobile-slider-corn",
+"category": "ADVANCED LAYOUT"
+}
+]
+}
+{% endschema %}
+
+{% stylesheet %}
+    .custom-container{display:none;}
+.custom-container .main-hydro {
+  background-image: url("https://www.curehydration.com/cdn/shop/files/Cure-Water_2200x_a0f2b887-5c10-4216-816d-46cc01c699e7_2000x.jpg?v=1645828876");
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 90px 5%;
+}
+
+.custom-container .drinks {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.custom-container .static-section {
+  flex: 0 0 100%;
+  backdrop-filter: blur(10px);
+  padding: 22px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  max-width: 47%;
+  border-top: 2px solid white;
+  border-bottom: 2px solid white;
+  border-right: 2px solid white;
+}
+
+.custom-container .carousel-container {
+  overflow: hidden;
+  width: 100%;
+}
+
+.custom-container .carousel {
+  display: flex;
+  width: 300%;
+  transition: transform 0.5s ease-in-out;
+}
+
+.custom-container .custom-product {
+  flex: 0 0 33.33%;
+  backdrop-filter: blur(10px);
+    padding: 35px 13px; 
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  max-width: 100%;
+  border-top: 2px solid white;
+  border-bottom: 2px solid white;
+  border-right: 2px solid white;
+}
+
+.custom-container .custom-product h3,
+.custom-product p,
+.custom-opacity {
+  color: white !important;
+}
+
+.custom-container .custom-product-name {
+  height: 89px;
+  font-size: 24px;
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 26px;
+  letter-spacing: 1px;
+  margin-top: 0px;
+  color: white;
+}
+
+.custom-container .custom-product-info {
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.custom-container #logo-black {
+  background-color: black;
+}
+
+.custom-container .custom-product h3 , .static-section h3{
+  margin-bottom: 5px;
+  font-size: 24px;
+  margin-top: 30px;
+}
+ 
+.custom-container .custom-opacity {
+  filter: opacity(1);
+}
+.carousel .drink-name{color:white !important;}
+.custom-container .info-bottom {
+  margin-top: 30px;
+}
+
+.custom-container .custom-product span {
+  font-size: 15px;
+}
+
+.custom-container .controls {
+  display: flex;
+  justify-content: space-between; 
+  position: absolute;
+  z-index: 99;
+  top: 65px;
+  right: 21px;
+}
+
+.custom-container .custom-control {
+  cursor: pointer;
+  font-size: 36px;
+  color: white;
+}
+
+.mobile { display: none; }
+
+@media only screen and (max-width: 600px) {
+  .custom-container{display:block;}
+  .custom-container .drinks {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .custom-container .carousel {
+    width: 100%;
+  }
+
+  .custom-container .custom-product {
+    flex: 0 0 100%;
+    border-right: none;
+    position: relative;
+     padding: 35px 13px;
+  }
+}
+
+{% endstylesheet %}
+
+
+
+ 
+
+
+{% javascript %}
+(function() {
+  const initVanilla = () => {
+    let currentSlide = 0;
+
+    const nextSlide = () => {
+      currentSlide = (currentSlide + 1) % 4;
+      updateSlider();
+    };
+
+    const prevSlide = () => {
+      currentSlide = (currentSlide - 1 + 3) % 3;
+      updateSlider();
+    };
+
+    const updateSlider = () => {
+      const slide = document.querySelector(".custom-product");
+      const carousel = document.querySelector(".carousel");
+      if (!slide || !carousel) return;
+
+      const slideWidth = slide.getBoundingClientRect().width;
+      const newPosition = -currentSlide * slideWidth;
+      carousel.style.transform = `translateX(${newPosition}px)`;
+    };
+
+    document.querySelectorAll(".custom-control").forEach((control) => {
+      control.addEventListener("click", () => {
+        if (control.classList.contains("next")) {
+          nextSlide();
+        } else {
+          prevSlide();
+        }
+      });
+    });
+  };
+
+  const initWithJquery = ($) => {
+    $(document).ready(function() {
+      let currentSlide = 0;
+
+      const nextSlide = () => {
+        currentSlide = (currentSlide + 1) % 4;
+        updateSlider();
+      };
+
+      const prevSlide = () => {
+        currentSlide = (currentSlide - 1 + 3) % 3;
+        updateSlider();
+      };
+
+      const updateSlider = () => {
+        const slideWidth = $(".custom-product").outerWidth();
+        const newPosition = -currentSlide * slideWidth;
+        $(".carousel").css("transform", `translateX(${newPosition}px)`);
+      };
+
+      $(".custom-control").on("click", function() {
+        if ($(this).hasClass("next")) {
+          nextSlide();
+        } else {
+          prevSlide();
+        }
+      });
+    });
+  };
+
+  if (window.jQuery && typeof window.jQuery === "function") {
+    initWithJquery(window.jQuery);
+  } else if (document.readyState !== "loading") {
+    initVanilla();
+  } else {
+    document.addEventListener("DOMContentLoaded", initVanilla);
+  }
+})();
+{% endjavascript %}

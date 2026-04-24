@@ -1,0 +1,257 @@
+{% assign video_testimonials =  shop.metaobjects.video_testimoinals.values %}
+{% if video_testimonials != blank %}
+ <!-- Swiper CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+  <style>
+    /* Carousel Container */
+    .swiper-container.video_reviews {
+      width: 100%;
+      padding: 20px 0;
+      overflow: hidden;
+      position: relative;
+      padding-bottom: 20px;
+      margin-inline: auto;
+    }
+    
+    .swiper-button-next svg, .swiper-button-prev svg{
+      width: auto;
+      height: auto;
+    }
+
+    /* Slide Style */
+    .swiper-slide.video_reviews_slide {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #f0f0f0;
+      z-index: 2;
+      aspect-ratio:9/16;
+    }
+    
+    .review-slider__navigation{
+      z-index: 3
+    }
+
+    /* Video Style */
+    .video.video_review {
+      width: 100%;
+      border-radius: 16px;
+      object-fit: cover;
+    }
+    
+    .video.video_review::-webkit-media-controls,
+    .video.video_review::-webkit-media-controls-play-button,
+    .video.video_review::-webkit-media-controls-start-playback-button {
+      display: none !important;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Star Rating */
+    .rating.video_reviews_rating {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      font-size: 16px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+    }
+
+    .rating .star.video_reviews_stars {
+      color: gold;
+      margin-right: 4px;
+    }
+
+    /* Navigation Arrows */
+    .video_reviews .swiper-button-next,
+    .video_reviews .swiper-button-prev {
+      background-color: rgb(86, 110, 61);
+      color: #fff;
+      border-radius: 50%;
+      width: 40px;
+      max-height: 40px;
+      display: flex;
+      border: none;
+      justify-content: center;
+      align-items: center;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none !important;
+      box-shadow: 0 0 0 .2rem rgb(var(--color-button-hover));
+    }
+    
+    .video_reviews .swiper-button-next svg,
+    .video_reviews .swiper-button-prev svg{
+        width: 25px;
+        height: 25px;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    .swiper-button-prev::after,
+    .swiper-button-next::after {
+        display: none;
+      }
+    
+    .volume_btn.review_carousel_vol_btn{
+      background: transparent;
+      width: 40px;
+      height: 40px;
+      border: none !important;
+      outline: none;
+      color: #fff;
+      /* color: rgb(var(--color-button-hover)); */
+      position: absolute;
+      bottom: 10px;
+      right: 15px;
+    }
+    
+    .volume_icons{
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      border: none;
+      justify-content: center;
+      align-items: center;
+      box-shadow: none !important;
+    }
+    
+    .unmute_icon, .mute_icon{
+      opacity: 0;
+      transition: all 0.5s ease-in-out;
+      width: 25px;
+      height: 25px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    
+    .review_carousel_vol_btn .unmute_icon{
+      opacity: 1;
+    }
+    
+    .review_carousel_vol_btn.unmuted .unmute_icon{
+      opacity: 0;
+    }
+    
+    .review_carousel_vol_btn.unmuted .mute_icon{
+      opacity: 1;
+    }
+    
+  </style>
+
+  <!-- Swiper -->
+  <div class="swiper-container video_reviews">
+    <div class="swiper-wrapper video_reviews_wrapper">
+      {% for testimonial in video_testimonials %}
+        {% liquid
+          assign video_rating = testimonial.rating_stars | round
+        %}
+      <!-- Slide {{ forloop.index }} -->
+        <div class="swiper-slide video_reviews_slide swiper-slide">
+        <video contorls="false" class="video video_review" autoplay muted loop>
+          <source src="{{ testimonial.video_link }}" preload="none">
+        </video>
+          <button class="volume_btn review_carousel_vol_btn">
+            <span class="volume_icons">
+              <span class="mute_icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor">
+                  <title>Mute the Review Video</title>
+                  <path d="M792-56 671-177q-25 16-53 27.5T560-131v-82q14-5 27.5-10t25.5-12L480-368v208L280-360H120v-240h128L56-792l56-56 736 736-56 56Zm-8-232-58-58q17-31 25.5-65t8.5-70q0-94-55-168T560-749v-82q124 28 202 125.5T840-481q0 53-14.5 102T784-288ZM650-422l-90-90v-130q47 22 73.5 66t26.5 96q0 15-2.5 29.5T650-422ZM480-592 376-696l104-104v208Zm-80 238v-94l-72-72H200v80h114l86 86Zm-36-130Z">
+                  </path>
+                </svg>
+                </span>
+              <span class="unmute_icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor">
+                  <title>Unmute the Review Video</title>
+                  <path d="M560-131v-82q90-26 145-100t55-168q0-94-55-168T560-749v-82q124 28 202 125.5T840-481q0 127-78 224.5T560-131ZM120-360v-240h160l200-200v640L280-360H120Zm440 40v-322q47 22 73.5 66t26.5 96q0 51-26.5 94.5T560-320ZM400-606l-86 86H200v80h114l86 86v-252ZM300-480Z">
+                  </path>
+                </svg>
+              </span>
+            </span>
+          </button>
+          {% if video_rating %}
+            <div class="rating video_reviews_rating">
+                <span class="star video_reviews_stars" data-rating-stars="{{ video_rating }}">{% for i in (1..video_rating) %}★{% endfor %}</span>
+            </div>
+          {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <!-- Add Arrows -->
+    <div class="review-slider__navigation">
+      <button class="video_carousel_btn swiper-button-prev m-button--icon" aria-label="Previous">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="1" stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </button>
+      <button class="video_carousel_btn swiper-button-next m-button--icon" aria-label="Next">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="1" stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Swiper JS -->
+  <script src="https://unpkg.com/swiper/swiper-bundle.min.js" defer></script>
+  <script defer>
+    document.addEventListener("DOMContentLoaded", () => {
+      const swiper = new Swiper('.swiper-container.video_reviews', {
+        slidesPerView: 2.3,
+        spaceBetween: 20,
+        centeredSlides: false,
+        navigation: {
+          nextEl: '.swiper-button-next.video_carousel_btn',
+          prevEl: '.swiper-button-prev.video_carousel_btn',
+        },
+        breakpoints: {
+          320: {
+            slidesPerView: {{ videosInViewMobile }},
+            spaceBetween: 10,
+          },
+          768: {
+            slidesPerView: {{ videosInViewTablet }},
+            spaceBetween: 15,
+          },
+          1024: {
+            slidesPerView: {{videosInViewDesktop}},
+            spaceBetween: 20,
+          },
+        }
+      });
+      const review_container = document.querySelector('.swiper-container.video_reviews');
+      const volumeButtons = review_container.querySelectorAll('.volume_btn');
+      if(volumeButtons.length > 0){
+        volumeButtons.forEach(button => {
+          button.addEventListener('click', (e) => {
+            const clickedVideo = button.closest('.swiper-slide').querySelector('video');
+            
+            review_container.querySelectorAll('video').forEach(video => {
+              if (video !== clickedVideo) {
+                video.muted = true;
+                const main_slide = video.closest('.swiper-slide');
+                main_slide.querySelector('.volume_btn').classList.remove('unmuted');
+              }
+            });
+            
+            clickedVideo.muted = !clickedVideo.muted;
+            button.classList.toggle('unmuted', !clickedVideo.muted);
+          });
+        });
+      }
+    });
+  </script>
+    
+  {% endif %}

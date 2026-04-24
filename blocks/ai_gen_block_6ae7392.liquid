@@ -1,0 +1,662 @@
+{% doc %}
+  @prompt
+    Make a section with two columns: on the left, show a large circular video that auto-plays and fits neatly within the layout; on the right, include a stylish content block with a bold headline, short paragraph, small product image, star rating, and a prominent call-to-action button. Keep the design modern with balanced white space, center-aligned elements, and clean typography. On mobile, stack the circular video on top and the content block below, both centered with consistent spacing., make so that both video or image can be shown in the video placeholder. and aso give me alignment options for the text on the right hand side, put a thin border around the product tagged, tun the circlucar media placeholder to droplet shaped , no. turn it into a square shape
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-video-content-section-{{ ai_gen_id }} {
+    padding: {{ block.settings.section_padding_top }}px 0 {{ block.settings.section_padding_bottom }}px;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-video-content-container-{{ ai_gen_id }} {
+    max-width: {{ settings.page_width }}px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-video-content-grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: {{ block.settings.column_gap }}px;
+    align-items: center;
+    min-height: 500px;
+  }
+
+  .ai-video-column-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .ai-media-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: {{ block.settings.media_size }}px;
+    height: {{ block.settings.media_size }}px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  }
+
+  .ai-video-element-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-image-element-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-media-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .ai-media-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+  }
+
+  .ai-media-empty-state-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .ai-content-column-{{ ai_gen_id }} {
+    padding: 40px;
+  }
+
+  .ai-content-block-{{ ai_gen_id }} {
+    text-align: {{ block.settings.content_alignment }};
+    max-width: 500px;
+    {% if block.settings.content_alignment == 'left' %}
+      margin: 0 auto 0 0;
+    {% elsif block.settings.content_alignment == 'right' %}
+      margin: 0 0 0 auto;
+    {% else %}
+      margin: 0 auto;
+    {% endif %}
+  }
+
+  .ai-content-headline-{{ ai_gen_id }} {
+    font-family: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
+    font-weight: {{ settings.type_header_font.weight }};
+    font-size: {{ block.settings.headline_size }}px;
+    line-height: {{ settings.type_header_line_height }};
+    color: {{ block.settings.headline_color }};
+    margin: 0 0 20px;
+    letter-spacing: {{ settings.type_header_spacing | divided_by: 1000.0 }}em;
+  }
+
+  .ai-content-paragraph-{{ ai_gen_id }} {
+    font-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+    font-weight: {{ settings.type_body_font.weight }};
+    font-size: {{ block.settings.paragraph_size }}px;
+    line-height: {{ settings.type_body_line_height }};
+    color: {{ block.settings.text_color }};
+    margin: 0 0 30px;
+    letter-spacing: {{ settings.type_body_spacing | divided_by: 1000.0 }}em;
+  }
+
+  .ai-product-showcase-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    {% if block.settings.content_alignment == 'center' %}
+      justify-content: center;
+    {% elsif block.settings.content_alignment == 'right' %}
+      justify-content: flex-end;
+    {% else %}
+      justify-content: flex-start;
+    {% endif %}
+    gap: 15px;
+    margin-bottom: 30px;
+    padding: 20px;
+    background-color: {{ block.settings.product_bg_color }};
+    border-radius: 12px;
+    border: {{ block.settings.product_border_width }}px solid {{ block.settings.product_border_color }};
+  }
+
+  .ai-product-image-{{ ai_gen_id }} {
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .ai-product-image-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-product-image-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+
+  .ai-product-image-placeholder-{{ ai_gen_id }} svg {
+    width: 30px;
+    height: 30px;
+    opacity: 0.4;
+  }
+
+  .ai-product-info-{{ ai_gen_id }} {
+    flex-grow: 1;
+    text-align: left;
+  }
+
+  .ai-product-title-{{ ai_gen_id }} {
+    font-size: 16px;
+    font-weight: 600;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 5px;
+  }
+
+  .ai-product-rating-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ai-star-rating-{{ ai_gen_id }} {
+    display: flex;
+    gap: 2px;
+  }
+
+  .ai-star-{{ ai_gen_id }} {
+    width: 16px;
+    height: 16px;
+    color: {{ settings.color_rating }};
+  }
+
+  .ai-star-empty-{{ ai_gen_id }} {
+    color: #e5e5e5;
+  }
+
+  .ai-rating-text-{{ ai_gen_id }} {
+    font-size: 14px;
+    color: {{ block.settings.text_color }};
+    margin-left: 5px;
+  }
+
+  .ai-cta-button-{{ ai_gen_id }} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 32px;
+    background-color: {{ block.settings.button_bg_color }};
+    color: {{ block.settings.button_text_color }};
+    text-decoration: none;
+    border-radius: {% if settings.rounded_button == 'round' %}50px{% elsif settings.rounded_button == 'round-slight' %}8px{% else %}0{% endif %};
+    font-family: {% if settings.type_button_font == 'heading' %}{{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }}{% else %}{{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }}{% endif %};
+    font-weight: {% if settings.type_button_font == 'heading' %}{{ settings.type_header_font.weight }}{% else %}{{ settings.type_body_font.weight }}{% endif %};
+    font-size: {{ settings.type_button_size }}px;
+    {% if settings.type_button_capitalize %}text-transform: uppercase;{% endif %}
+    transition: all 0.3s ease;
+    border: {{ settings.buttons_border_thickness }}px solid rgba({{ block.settings.button_bg_color | color_extract: 'red' }}, {{ block.settings.button_bg_color | color_extract: 'green' }}, {{ block.settings.button_bg_color | color_extract: 'blue' }}, {{ settings.buttons_border_opacity | divided_by: 100.0 }});
+    box-shadow: {{ settings.buttons_shadow_horizontal_offset }}px {{ settings.buttons_shadow_vertical_offset }}px 0 rgba({{ settings.color_shadow | color_extract: 'red' }}, {{ settings.color_shadow | color_extract: 'green' }}, {{ settings.color_shadow | color_extract: 'blue' }}, {{ settings.buttons_shadow_opacity | divided_by: 100.0 }});
+  }
+
+  .ai-cta-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_bg_color }};
+    color: {{ block.settings.button_hover_text_color }};
+    transform: translateY(-2px);
+  }
+
+  .ai-empty-product-{{ ai_gen_id }} {
+    text-align: {{ block.settings.content_alignment }};
+
+    background-color: {{ block.settings.product_bg_color }};
+    border-radius: 12px;
+    margin-bottom: 30px;
+    border: {{ block.settings.product_border_width }}px solid {{ block.settings.product_border_color }};
+  }
+
+  .ai-empty-product-text-{{ ai_gen_id }} {
+    font-size: 14px;
+    color: #999;
+    font-style: italic;
+  }
+
+  @media screen and (max-width: 749px) {
+
+
+    .ai-video-content-grid-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    .ai-media-wrapper-{{ ai_gen_id }} {
+      width: {{ block.settings.media_size | times: 0.8 }}px;
+      height: {{ block.settings.media_size | times: 0.8 }}px;
+    }
+
+    .ai-content-column-{{ ai_gen_id }} {
+      padding: 20px;
+    }
+
+    .ai-content-block-{{ ai_gen_id }} {
+      text-align: center;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .ai-cta-button-{{ ai_gen_id }} {
+      display: flex;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .ai-content-headline-{{ ai_gen_id }} {
+      font-size: {{ block.settings.headline_size | times: 0.8 }}px;
+    }
+
+    .ai-product-showcase-{{ ai_gen_id }} {
+      flex-direction: column;
+      text-align: center;
+      justify-content: center;
+    }
+
+    .ai-product-info-{{ ai_gen_id }} {
+      text-align: center;
+    }
+
+    .ai-product-rating-{{ ai_gen_id }} {
+      justify-content: center;
+    }
+
+    .ai-empty-product-{{ ai_gen_id }} {
+      text-align: center;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-video-content-section-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-video-content-container-{{ ai_gen_id }}">
+    <div class="ai-video-content-grid-{{ ai_gen_id }}">
+      <div class="ai-video-column-{{ ai_gen_id }}">
+        <div class="ai-media-wrapper-{{ ai_gen_id }}">
+          {% if block.settings.media_type == 'video' and block.settings.video_url != blank %}
+            <video
+              class="ai-video-element-{{ ai_gen_id }}"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+            >
+              <source src="{{ block.settings.video_url }}" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          {% elsif block.settings.media_type == 'image' and block.settings.featured_image != blank %}
+            <img
+              src="{{ block.settings.featured_image | image_url: width: 800 }}"
+              alt="{{ block.settings.featured_image.alt | escape }}"
+              class="ai-image-element-{{ ai_gen_id }}"
+              loading="lazy"
+              width="{{ block.settings.featured_image.width }}"
+              height="{{ block.settings.featured_image.height }}"
+            >
+          {% else %}
+            <div class="ai-media-placeholder-{{ ai_gen_id }}">
+              {% if block.settings.media_type == 'video' %}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5,3 19,12 5,21"></polygon>
+                </svg>
+                <div class="ai-media-empty-state-{{ ai_gen_id }}">
+                  Add a video URL
+                </div>
+              {% else %}
+                {{ 'image' | placeholder_svg_tag }}
+                <div class="ai-media-empty-state-{{ ai_gen_id }}">
+                  Add an image
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="ai-content-column-{{ ai_gen_id }}">
+        <div class="ai-content-block-{{ ai_gen_id }}">
+          {% if block.settings.headline != blank %}
+            <h2 class="ai-content-headline-{{ ai_gen_id }}">{{ block.settings.headline }}</h2>
+          {% endif %}
+
+          {% if block.settings.paragraph != blank %}
+            <p class="ai-content-paragraph-{{ ai_gen_id }}">{{ block.settings.paragraph }}</p>
+          {% endif %}
+
+          {% if block.settings.featured_product != blank %}
+            <div class="ai-product-showcase-{{ ai_gen_id }}">
+              <div class="ai-product-image-{{ ai_gen_id }}">
+                {% if block.settings.featured_product.featured_image %}
+                  <img
+                    src="{{ block.settings.featured_product.featured_image | image_url: width: 120 }}"
+                    alt="{{ block.settings.featured_product.featured_image.alt | escape }}"
+                    width="120"
+                    height="120"
+                    loading="lazy"
+                  >
+                {% else %}
+                  <div class="ai-product-image-placeholder-{{ ai_gen_id }}">
+                    {{ 'product-1' | placeholder_svg_tag }}
+                  </div>
+                {% endif %}
+              </div>
+              <div class="ai-product-info-{{ ai_gen_id }}">
+                <h3 class="ai-product-title-{{ ai_gen_id }}">{{ block.settings.featured_product.title }}</h3>
+                <div class="ai-product-rating-{{ ai_gen_id }}">
+                  <div class="ai-star-rating-{{ ai_gen_id }}">
+                    {% for i in (1..5) %}
+                      {% if i <= block.settings.rating_value %}
+                        <svg class="ai-star-{{ ai_gen_id }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                      {% else %}
+                        <svg class="ai-star-{{ ai_gen_id }} ai-star-empty-{{ ai_gen_id }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                  <span class="ai-rating-text-{{ ai_gen_id }}">({{ block.settings.rating_count }} reviews)</span>
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <div class="ai-empty-product-{{ ai_gen_id }}">
+              <p class="ai-empty-product-text-{{ ai_gen_id }}">Select a product to showcase</p>
+            </div>
+          {% endif %}
+
+          {% if block.settings.button_text != blank %}
+            <a
+              href="{{ block.settings.button_link | default: '#' }}"
+              class="ai-cta-button-{{ ai_gen_id }}"
+            >
+              {{ block.settings.button_text }}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Media content showcase",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "Media type",
+      "options": [
+        {
+          "value": "video",
+          "label": "Video"
+        },
+        {
+          "value": "image",
+          "label": "Image"
+        }
+      ],
+      "default": "video"
+    },
+    {
+      "type": "url",
+      "id": "video_url",
+      "label": "Video URL"
+    },
+    {
+      "type": "image_picker",
+      "id": "featured_image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "media_size",
+      "min": 200,
+      "max": 600,
+      "step": 20,
+      "unit": "px",
+      "label": "Media size",
+      "default": 400
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "default": "Experience Excellence"
+    },
+    {
+      "type": "textarea",
+      "id": "paragraph",
+      "label": "Description",
+      "default": "Discover our premium products crafted with attention to detail and designed to exceed your expectations."
+    },
+    {
+      "type": "range",
+      "id": "headline_size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Headline size",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "paragraph_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Paragraph size",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Featured product"
+    },
+    {
+      "type": "product",
+      "id": "featured_product",
+      "label": "Product"
+    },
+    {
+      "type": "range",
+      "id": "rating_value",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "label": "Star rating",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "rating_count",
+      "min": 10,
+      "max": 500,
+      "step": 10,
+      "label": "Review count",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "product_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Product border width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "product_border_color",
+      "label": "Product border color",
+      "default": "#e5e5e5"
+    },
+    {
+      "type": "header",
+      "content": "Call to action"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "headline_color",
+      "label": "Headline color",
+      "default": "#171717"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "product_bg_color",
+      "label": "Product background",
+      "default": "#f8f8f8"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button background",
+      "default": "#171717"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg_color",
+      "label": "Button hover background",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Button hover text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Column gap",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "name": "Media content showcase"
+    }
+  ]
+}
+{% endschema %}

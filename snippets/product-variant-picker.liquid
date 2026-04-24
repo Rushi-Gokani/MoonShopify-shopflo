@@ -1,0 +1,895 @@
+{% comment %}
+  Renders product variant-picker
+
+  Accepts:
+  - product: {Object} product object.
+  - block: {Object} passing the block information.
+  - product_form_id: {String} Id of the product form to which the variant picker is associated.
+  - section_id: {String} id of section to which this snippet belongs.
+  - update_url: {Boolean} whether or not to update url when changing variants. If false, the url isn't updated. Default: true (optional).
+  Usage:
+  {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
+{% endcomment %}
+{% assign input_id = option.name | append: '-' | append: value | handle %}
+
+{%- unless product.has_only_default_variant -%}
+  {%- if block.settings.picker_type == 'button' -%}
+    <variant-radios
+      class="variant-picker grid gap-5 no-js-hidden"
+      form="{{ product_form_id }}"
+      data-section="{{ section_id }}"
+      data-url="{{ product.url }}"
+      data-update-url="{{ update_url }}"
+      {{ block.shopify_attributes }}
+    >
+      {%- for option in product.options_with_values -%}
+        
+          {% assign option_downcased = option.name | downcase %}
+        {%- liquid
+          assign is_color = false
+          if block.settings.enable_color_swatches
+            assign swatch_file_extension = 'png'
+            assign swatch_trigger = 'products.general.color_swatch_trigger' | t | downcase
+            assign downcased_option = option.name | downcase
+            if downcased_option contains swatch_trigger
+              assign is_color = true
+            elsif swatch_trigger == 'color' and downcased_option contains 'colour'
+              assign is_color = true
+            endif
+          endif
+
+          assign is_size = false
+          if block.settings.size_chart != blank
+            assign size_trigger = 'products.general.size_trigger' | t | downcase
+            assign downcased_option = option.name | downcase
+            if downcased_option contains size_trigger
+              assign is_size = true
+            endif
+          endif
+
+          assign option_idx0 = forloop.index0
+        -%}
+        <fieldset class="js product-form__input variant-input-wrapper"
+          data-option-index="option{{ forloop.index }}"
+          data-option-slug="{{ option.name | handleize }}"
+        >
+          {% assign option_downcased = option.name | downcase %}
+          <legend class="sr-only">{{ option.name }}</legend>
+          <!-- <legend class="sr-only">{{ template.suffix }}</legend> -->
+					<div class="form__label flex items-center justify-between gap-2 w-full">
+						{%- if block.settings.show_variant_labels -%}
+							<div class="flex gap-2">
+								{{- option.name -}}:
+								<span class="font-medium" id="{{ section_id }}-option{{ option.position }}">{{ option.selected_value }}</span>
+							</div>
+						{%- endif -%}
+						{%- if is_size -%}
+              <div class="flex items-center gap-2">
+								{%- render 'icon', icon: 'ruler', size: 'xs', class: 'stroke-1' -%}
+								<a class="link text-sm leading-tight cursor-pointer" href="{{ block.settings.size_chart.url }}">
+                  {{- 'products.general.size_chart' | t -}}
+                </a>
+							</div>
+						{%- endif -%}
+					</div>
+					<ul class="swatches swatches--{{ settings.rounded_swatch }}{% if block.settings.color_swatch_type == 'variant' %} swatches--variant{% endif %} flex gap-0 {% if show_custom_variants %} kit-swatch items-start {% else %} flex-wrap items-center {% endif %}">
+      				  {% assign product_id = product.id %}
+                      {% liquid 
+                        if template.suffix == 'fruits' or template.suffix == 'energy-bar' or template.suffix == 'corn'
+                          assign valid_template = true
+                        else 
+                          assign valid_template = false
+                        endif 
+                        
+                        assign lunar_templates = 'hydration,lunar-greenapple,lunar-blueberry,lunar-lychee,lunar-strawberry,lunar-watermelon' | split: ','
+                        assign is_lunar_template = false
+                        
+                        for template_name in lunar_templates
+                          if template.suffix == template_name
+                            assign is_lunar_template = true
+                            break
+                          endif
+                        endfor
+                      %}
+                      {% if show_custom_variants and is_lunar_template %}
+                        {%- for value in option.values -%}
+    					 {%- liquid
+                            assign variant_price = ''
+                            assign variant_id = ''
+                            assign variant_inventory = ''
+                            for variant in product.variants
+                              if variant.options[option_idx0] == value
+                                assign variant_name = variant 
+                                assign variant_compare_price = variant.compare_at_price | money_with_currency 
+                                assign variant_price = variant.price | money_with_currency 
+                                assign saved_variant_price = variant.compare_at_price | minus:  variant.price | money_with_currency
+                                assign variant_custom_data = variant.metafields.custom
+                                assign unit_count = variant_custom_data.unit_count
+                                assign unit = variant_custom_data.unit
+                                assign variant_title = variant_custom_data.variant_title
+                                assign price_per_serving = variant_custom_data.price_per_serving_varaint
+                                assign best_value_pack = variant_custom_data.best_value_pack
+                                assign variant_number = variant_custom_data.variant_order
+                                assign variant_additional_text = variant_custom_data.additional_text
+                                assign variant_id = variant.id
+                                if variant.compare_at_price > variant.price
+                                  assign show_caompare_price = true
+                                else 
+                                  assign show_caompare_price = false
+                                endif
+                                
+                                break
+                              endif
+                            endfor
+                          -%}
+                          <li class="block-swatch var-{{ variant_id }}" style="order: {{ variant_number | default: option_idx0 }}; --webkit-order: {{ variant_number | default: option_idx0}}">
+    								<magnet-element class="block">
+    									<input
+    										type="radio"
+    										class="sr-only product-form__option"
+    										id="{{ section_id }}-{{ option.name | handle }}-{{ forloop.index0 }}"
+    										name="{{ option.name }}"
+    										value="{{ value | escape }}"
+    										form="{{ product_form_id }}"
+                                            class="block-swatch__radio"
+    										{% if option.selected_value == value %}checked{% endif %}
+    										data-option-value="{{ value | escape }}"
+    									/>
+    									{%- if is_color -%}
+    										{%- liquid
+    											assign file_extension = swatch_file_extension | default: 'png'
+    											assign file_name = value | handle | append: '.' | append: file_extension
+    											assign swatch_fallback = value | split: ' ' | last | handle
+    
+    											assign value_downcase = value | downcase
+    											assign swatch_config = settings.swatch_config | newline_to_br | split: '<br />'
+    											for swatch in swatch_config
+    												assign swatch_parts = swatch | strip | split: ':'
+    												assign swatch_name = swatch_parts.first | downcase | strip
+    
+    												if swatch_name == value_downcase
+    													assign swatch_value = swatch_parts.last | strip
+    													if swatch_value contains '#'
+    														assign swatch_fallback = swatch_value
+    													else
+    														assign file_name = swatch_value
+    													endif
+    													break
+    												endif
+    											endfor
+    
+                                        assign swatch_image = blank
+                  											if images[file_name] != blank
+                  												assign swatch_image = images[file_name] | image_url: width: 72
+                                        elsif file_name contains '//cdn.shopify.com/'
+                                          assign swatch_image = file_name
+                  											endif
+                  
+                                        if block.settings.color_swatch_type == 'variant'
+                                          for variant in product.variants
+                                            assign variant_value = variant.options[option_idx0]
+                                            if variant_value contains value and variant.image
+                                              assign swatch_image = variant.image | image_url: width: 144
+                                              break
+                                            endif
+                                          endfor
+                                        endif
+                                              -%}
+    										<label
+    											for="{{ section_id }}-{{ option.name | handle }}-{{ forloop.index0 }}"
+    											class="color-swatch relative"
+    											title="{{ value | escape }}"
+        										style="--swatch-background: {{ swatch_fallback }};{% if swatch_image != blank %} background-image: url({{ swatch_image }});{% endif %}"
+    										>
+    											<span class="tooltip opacity-0 pointer-events-none text-sm rounded-full z-10">{{ value | escape }}</span>
+    										</label>
+    									{%- else -%}
+    										<label
+    											for="{{ section_id }}-{{ option.name | handle }}-{{ forloop.index0 }}"
+    											class="block-swatch_item  label-swatch text-sm font-medium leading-none cursor-pointer relative custom_variant {{ product.id }} {% unless best_value_pack == true %} mt_50_custom_var{% endunless %} {% unless variant_additional_text != blank  %}mb_50_custom_var {% endunless %}"
+    											title="{{ value | escape }}"
+    										>
+                                              {% if best_value_pack == true %}
+                                                  <span class="best_value_variant">
+                                                   <!--  Best Value
+                                                    Save {{ saved_variant_price }}
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="m233-120 65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Z"/></svg>
+                                                    --> <strong style="text-transform: uppercase">Best Value
+                                                  </strong></span>
+                                                {% endif %}
+                                              <div class="main-wrapper-variant  flex-col gap-0">
+                                                {%  if unit_count > 0 and unit != blank %}
+                                                  <div class="variant_stikcs_main">
+                                                    <div class="variant_sticks_count"><span>{{ unit_count }} </span><span>{{ unit }}</span></div>
+                                                    <!-- <span class="variant_sticks_label">{{ unit }}</span> -->
+                                                  </div>
+                                                  {% endif %}
+                                                <div class="variant_title_main">
+                                                  {% if variant_title != blank %}
+                                                  <!-- <div class="variant_title">{{ variant_title }}</div> -->
+                                                  {% endif %}
+                                                  {% if price_per_serving > 0 or  show_caompare_price %}
+                                                    <div class="variant_serving_label text-center">
+                                                      {% if price_per_serving > 0 %}
+                                                      <span class="perserving_price">{{ price_per_serving | times: '100.00' | money_with_currency}} </span>/ per serving
+                                                      {% endif %}
+                                                      <!-- {% if show_caompare_price %} <span class="save_price_variant">(Save {{ saved_variant_price }})</span> {% endif %} -->
+                                                    </div>
+                                                  {% endif %}
+                                                </div>
+                                              </div>
+                                              {% if variant_additional_text != blank %}
+                                                  <div class="variant_additional_text text-center py-10">
+                                                    <span>
+                                                    {{ variant_additional_text }}
+                                                    </span>
+                                                  </div>
+                                                {% endif %}
+                                            </label>
+    									{%- endif -%}
+    								</magnet-element>
+    							</li>
+    						{%- endfor -%}
+                      
+                      {% elsif show_custom_variants and valid_template %}
+                        {%- for value in option.values -%}
+    					 {%- liquid
+                            assign variant_price = ''
+                            assign variant_id = ''
+                            assign variant_inventory = ''
+                            for variant in product.variants
+                              if variant.options[option_idx0] == value
+                                assign variant_name = variant 
+                                assign variant_compare_price = variant.compare_at_price | money_with_currency 
+                                assign variant_price = variant.price | money_with_currency 
+                                assign saved_variant_price = variant.compare_at_price | minus:  variant.price | money_with_currency
+                                assign variant_custom_data = variant.metafields.custom
+                                assign unit_count = variant_custom_data.unit_count
+                                assign unit = variant_custom_data.unit
+                                assign variant_title = variant_custom_data.variant_title
+                                assign price_per_serving = variant_custom_data.price_per_serving_varaint
+                                assign best_value_pack = variant_custom_data.best_value_pack
+                                assign variant_number = variant_custom_data.variant_order
+                                assign variant_additional_text = variant_custom_data.additional_text
+                                assign variant_id = variant.id
+                                if variant.compare_at_price > variant.price
+                                  assign show_caompare_price = true
+                                else 
+                                  assign show_caompare_price = false
+                                endif
+                                
+                                break
+                              endif
+                            endfor
+                          -%}
+                          <li class="block-swatch var-{{ variant_id }}" style="order: {{ variant_number | default: option_idx0 }}; --webkit-order: {{ variant_number | default: option_idx0}}">
+    								<magnet-element class="block">
+    									<input
+    										type="radio"
+    										class="sr-only product-form__option"
+    										id="{{ section_id }}-{{ option.name | handle }}-{{ forloop.index0 }}"
+    										name="{{ option.name }}"
+    										value="{{ value | escape }}"
+    										form="{{ product_form_id }}"
+                                            class="block-swatch__radio"
+    										{% if option.selected_value == value %}checked{% endif %}
+    										data-option-value="{{ value | escape }}"
+                                            {% if option.disabled %}
+                                              disabled
+                                            {% endif %}
+    									/>
+    									{%- if is_color -%}
+    										{%- liquid
+    											assign file_extension = swatch_file_extension | default: 'png'
+    											assign file_name = value | handle | append: '.' | append: file_extension
+    											assign swatch_fallback = value | split: ' ' | last | handle
+    
+    											assign value_downcase = value | downcase
+    											assign swatch_config = settings.swatch_config | newline_to_br | split: '<br />'
+    											for swatch in swatch_config
+    												assign swatch_parts = swatch | strip | split: ':'
+    												assign swatch_name = swatch_parts.first | downcase | strip
+    
+    												if swatch_name == value_downcase
+    													assign swatch_value = swatch_parts.last | strip
+    													if swatch_value contains '#'
+    														assign swatch_fallback = swatch_value
+    													else
+    														assign file_name = swatch_value
+    													endif
+    													break
+    												endif
+    											endfor
+    
+                                        assign swatch_image = blank
+                  											if images[file_name] != blank
+                  												assign swatch_image = images[file_name] | image_url: width: 72
+                                        elsif file_name contains '//cdn.shopify.com/'
+                                          assign swatch_image = file_name
+                  											endif
+                  
+                                        if block.settings.color_swatch_type == 'variant'
+                                          for variant in product.variants
+                                            assign variant_value = variant.options[option_idx0]
+                                            if variant_value contains value and variant.image
+                                              assign swatch_image = variant.image | image_url: width: 144
+                                              break
+                                            endif
+                                          endfor
+                                        endif
+                                              -%}
+    										<label
+    											for="{{ section_id }}-{{ option.name | handle }}-{{ forloop.index0 }}"
+    											class="color-swatch relative"
+    											title="{{ value | escape }}"
+    											style="--swatch-background: {{ swatch_fallback }};{% if swatch_image != blank %} background-image: url({{ swatch_image }});{% endif %}"
+    										>
+    											<span class="tooltip opacity-0 pointer-events-none text-sm rounded-full z-10">{{ value | escape }}</span>
+    										</label>
+    									{%- else -%}
+    										<label
+    											for="{{ section_id }}-{{ option.name | handle }}-{{ forloop.index0 }}"
+    											class="block-swatch_item  label-swatch text-sm font-medium leading-none cursor-pointer relative custom_variant {{ product.id }} {% unless best_value_pack == true %} mt_50_custom_var{% endunless %} {% unless variant_additional_text != blank  %}mb_50_custom_var {% endunless %}"
+    											title="{{ value | escape }}"
+    										>
+                                              {% if best_value_pack == true %}
+                                                  <span class="best_value_variant">
+                                                   <!--  Best Value
+                                                    Save {{ saved_variant_price }}
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="m233-120 65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Z"/></svg>
+                                                    --> <strong style="text-transform: uppercase">Best Value
+                                                  </strong></span>
+                                                {% endif %}
+                                              <div class="main-wrapper-variant  flex-col gap-0">
+                                                {%  if unit_count > 0 and unit != blank %}
+                                                  <div class="variant_stikcs_main">
+                                                    <div class="variant_sticks_count"><span class="variant_name_text">{{ unit_count }} {{ unit }}</span></div>
+                                                    <!-- <span class="variant_sticks_label">{{ unit }}</span> -->
+                                                  </div>
+                                                  {% endif %}
+                                                <div class="variant_title_main">
+                                                  {% if variant_title != blank %}
+                                                  <!-- <div class="variant_title">{{ variant_title }}</div> -->
+                                                  {% endif %}
+                                                  {% if price_per_serving > 0 or  show_caompare_price %}
+                                                  <div class="variant_serving_label text-center">
+                                                    {% if price_per_serving > 0 %}
+                                                    <span class="perserving_price">{{ price_per_serving | money_with_currency}} </span>/ per serving
+                                                    {% endif %}
+                                                    <!-- {% if show_caompare_price %} <span class="save_price_variant">(Save {{ saved_variant_price }})</span> {% endif %} -->
+                                                  </div>
+                                                  {% endif %}
+                                                </div>
+                                              </div>
+                                              {% if variant_additional_text != blank %}
+                                                  <div class="variant_additional_text text-center py-10">
+                                                    <span>
+                                                    {{ variant_additional_text }}
+                                                    </span>
+                                                  </div>
+                                                {% endif %}
+                                            </label>
+    									{%- endif -%}
+    								</magnet-element>
+    							</li>
+    						{%- endfor -%}
+                      {% else %}
+                          {%- for value in option.values -%}
+    							<li>
+    								<magnet-element class="block">
+    									<input
+    										type="radio"
+    										class="sr-only"
+    										id="{{ section_id }}-{{ option.name | handle }}-{{ forloop.index0 }}"
+    										name="{{ option.name }}"
+    										value="{{ value | escape }}"
+    										form="{{ product_form_id }}"
+    										{% if option.selected_value == value %}checked{% endif %}
+    										data-option-value="{{ value | escape }}"
+    									/>
+    									{%- if is_color -%}
+    										{%- liquid
+    											assign file_extension = swatch_file_extension | default: 'png'
+    											assign file_name = value | handle | append: '.' | append: file_extension
+    											assign swatch_fallback = value | split: ' ' | last | handle
+    
+    											assign value_downcase = value | downcase
+    											assign swatch_config = settings.swatch_config | newline_to_br | split: '<br />'
+    											for swatch in swatch_config
+    												assign swatch_parts = swatch | strip | split: ':'
+    												assign swatch_name = swatch_parts.first | downcase | strip
+    
+    												if swatch_name == value_downcase
+    													assign swatch_value = swatch_parts.last | strip
+    													if swatch_value contains '#'
+    														assign swatch_fallback = swatch_value
+    													else
+    														assign file_name = swatch_value
+    													endif
+    													break
+    												endif
+    											endfor
+    
+                          assign swatch_image = blank
+    											if images[file_name] != blank
+    												assign swatch_image = images[file_name] | image_url: width: 72
+                          elsif file_name contains '//cdn.shopify.com/'
+                            assign swatch_image = file_name
+    											endif
+    
+                          if block.settings.color_swatch_type == 'variant'
+                            for variant in product.variants
+                              assign variant_value = variant.options[option_idx0]
+                              if variant_value contains value and variant.image
+                                assign swatch_image = variant.image | image_url: width: 144
+                                break
+                              endif
+                            endfor
+                          endif
+    										-%}
+    										<label
+    											for="{{ section_id }}-{{ option.name | handle }}-{{ forloop.index0 }}"
+    											class="color-swatch relative"
+    											title="{{ value | escape }}"
+    											style="--swatch-background: {{ swatch_fallback }};{% if swatch_image != blank %} background-image: url({{ swatch_image }});{% endif %}"
+    										>
+    											<span class="tooltip opacity-0 pointer-events-none text-sm rounded-full z-10">{{ value | escape }}</span>
+    										</label>
+    									{%- else -%}
+    										<label
+    											for="{{ section_id }}-{{ option.name | handle }}-{{ forloop.index0 }}"
+    											class="label-swatch text-sm font-medium leading-none cursor-pointer relative {{ product.id }}"
+    											title="{{ value | escape }}"
+    										>
+    											{{- value -}}
+    										</label>
+    									{%- endif -%}
+    								</magnet-element>
+    							</li>
+    						{%- endfor -%}
+                      {% endif %}
+					</ul>
+        </fieldset>
+      {%- endfor -%}
+
+      <script type="application/json">
+        {{ product.variants | json }}
+      </script>
+    </variant-radios>
+  {%- else -%}
+    <variant-selects
+      class="variant-picker grid gap-5 no-js-hidden"
+      form="{{ product_form_id }}"
+      data-section="{{ section_id }}"
+      data-url="{{ product.url }}"
+      {%- if update_url == false %} data-update-url="false"{% endif -%}
+      {{ block.shopify_attributes }}
+    >
+      {%- for option in product.options_with_values -%}
+        {%- liquid
+          assign is_size = false
+          if block.settings.size_chart != blank
+            assign size_trigger = 'products.general.size_trigger' | t | downcase
+            assign downcased_option = option.name | downcase
+            if downcased_option contains size_trigger
+              assign is_size = true
+            endif
+          endif
+        -%}
+        <div class="product-form__input product-form__input--dropdown variant-input-wrapper"
+          data-option-index="option{{ forloop.index }}"
+          data-option-slug="{{ option.name | handleize }}"
+        >
+					<div class="form__label flex items-center justify-between gap-2 w-full">
+						{%- if block.settings.show_variant_labels -%}
+							<label class="flex gap-2" for="Option-{{ section_id }}-{{ forloop.index0 }}">
+								{{- option.name -}}
+							</label>
+						{%- endif -%}
+						{%- if is_size -%}
+							<div class="flex items-center gap-2">
+								{%- render 'icon', icon: 'ruler', size: 'xs', class: 'stroke-1' -%}
+								<a class="link text-sm leading-tight cursor-pointer" href="{{ block.settings.size_chart.url }}">
+                  {{- 'products.general.size_chart' | t -}}
+                </a>
+							</div>
+						{%- endif -%}
+					</div>
+          <div class="field">
+            <select id="Option-{{ section_id }}-{{ forloop.index0 }}"
+              class="select"
+              name="options[{{ option.name | escape }}]"
+              form="{{ product_form_id }}"
+							is="custom-select"
+            >
+              {%- for value in option.values -%}
+                <option value="{{ value | escape }}" class="product-form__option" {% if option.selected_value == value %}selected{% endif %}>
+                  {{ value }}
+                </option>
+              {%- endfor -%}
+            </select>
+            {%- render 'icon', icon: 'chevron-up', size: 'sm', class: 'absolute' -%}
+          </div>
+        </div>
+      {%- endfor -%}
+
+      <script type="application/json">
+        {{ product.variants | json }}
+      </script>
+    </variant-selects>
+  {%- endif -%}
+{%- endunless -%}
+
+<noscript>
+  <div class="product-form__input{% if product.has_only_default_variant %} hidden{% endif %}">
+    <label class="form__label flex gap-2" for="Variants-{{ section_id }}">{{ 'products.product.product_variants' | t }}</label>
+    <div class="field">
+      <select name="id" id="Variants-{{ section_id }}" class="select" form="{{ product_form_id }}">
+        {%- for variant in product.variants -%}
+          <option
+            {% if variant == product.selected_or_first_available_variant %}selected{% endif %}
+            {% if variant.available == false %}disabled{% endif %}
+            value="{{ variant.id }}"
+          >
+            {{ variant.title }}
+            {%- if variant.available == false %} - {{ 'products.product.sold_out' | t }}{% endif %}
+            - {{ variant.price | money | strip_html }}
+          </option>
+        {%- endfor -%}
+      </select>
+      {%- render 'icon', icon: 'chevron-up', size: 'sm', class: 'absolute' -%}
+    </div>
+  </div>
+</noscript>
+
+{% if show_custom_variants %}
+<style>
+  
+  .mt_50_custom_var{
+    margin-top: 50px;
+  }
+  .mb_50_custom_var{
+    margin-bottom: 0px;
+  }
+  
+  .variant_additional_text {
+    display: flex;
+    order: 3;
+    justify-content: center;
+    align-items: center;
+    font-size: calc(1.10 * 1rem);
+    color: #000;
+    width: 100%;
+    padding: 5px 10px;
+    line-height: 1.3;
+    font-weight: 800;
+    max-height: 50px;
+    background: #c8ee90;
+    text-transform: uppercase;
+    border-radius: 0 0 5px 5px;
+    & span{
+      animation: blinker 1.5s linear infinite;
+    }
+}
+@keyframes blinker {
+  0%, 100%{
+    opacity: 1.0;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+  li:has(.label-swatch.custom_variant){
+    max-width: 33%;
+    width: 100%;
+  }
+  .label-swatch.custom_variant {
+    padding: 0 !important;
+    width: 100% !important;
+    &::after{
+      display: none;
+    }
+  }
+ .custom_variant  .main-wrapper-variant {
+    display: flex;
+    justify-content: flex-start;
+    align-items: stretch;
+    background: #fff;
+   border: 1px solid #000;
+   /* border-top: none; */
+   border-radius: 0px;
+   transition: all 0.3s ease-in-out;
+    width: 100%;
+}
+ .main-wrapper-variant  .variant_stikcs_main {
+    padding: 10px;
+   width: 100%;
+    text-align: center;
+    font-size: 16px;
+    background: #fff;
+    border-radius: 0px;
+    border-block: 1px solid #000;
+    font-weight: 400;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    order: 1;
+    z-index: 1;
+}
+
+.variant_stikcs_main .variant_sticks_count {
+    font-size: 38px;
+    font-weight: 700;
+}
+
+.main-wrapper-variant .variant_title_main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    order: 2;
+}
+.main-wrapper-variant .variant_additional_text {
+    display: flex;
+    order: 3;
+    justify-content: center;
+    align-items: center;
+    font-size: 16px;
+    color: #000;
+    width: 100%;
+    padding: 5px 10px;
+    line-height: 1.3;
+    font-weight: 400;
+}
+
+.variant_title_main .variant_title {
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.variant_title_main .variant_serving_label {
+    font-size: 16px;
+    color: #000;
+  width: 100%;
+    padding: 5px 10px;
+  line-height: 1.3;
+    font-weight: 400;
+}
+.variant_title_main .perserving_price{
+  font-weight: 700
+}
+
+.variant_title_main span.save_price_variant {
+    color: #FFF500;
+    font-weight: 700;
+}
+
+.main-wrapper-variant .variant_prices_main {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin-left: auto;
+    padding: 8px 5px;
+    background: #2186D3;
+    color: #fff;
+    gap: var(--sp-1);
+    border-radius: 5px;
+    line-height: 1.0;
+    order: 3;
+}
+
+.variant_prices_main strong.regular_price_variant {
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFF500;
+}
+
+.variant_prices_main small.compare_price_variant {
+    font-size: 14px;
+    font-weight: 400;
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+}
+  span.best_value_variant {
+    display: flex;
+    position: relative;
+    background: #FFF500;
+    color: #000;
+    flex-wrap: nowrap;
+    width: 100%;
+    text-align: center;
+    padding: 15px 10px 15px;
+    border-radius: 5px 5px 0 0;
+    z-index: 0;
+    align-items: center;
+    gap: var(--sp-0d5);
+    font-size: calc(1.20 * 1rem);
+    font-weight: 700;
+    order: 0;
+    text-align: center;
+    justify-content: center;
+    letter-spacing: 0.15em;
+    max-height: 50px;
+  }
+.best_value_variant svg {
+    height: 100%;
+    aspect-ratio: 1/1;
+    width: auto;
+    min-width: 15px;
+}
+input[name="quantity"]:checked ~ .custom_variant .main-wrapper-variant,
+input[name="Quantity"]:checked ~ .custom_variant .main-wrapper-variant,
+input[type="radio"]:checked ~ .custom_variant .main-wrapper-variant{
+  box-shadow: 1px 1px 8px 0px #000a;
+    & .variant_stikcs_main{
+      background: #000;
+      color: #fff
+    }
+  
+}
+  .price_in_btn span.price__sale {
+    color: #eee;
+    text-wrap: nowrap;
+}
+
+.price_in_btn span.price__regular {
+    color: #FFF500;
+    z-index: 5;
+    font-size: 1.3em;
+}
+
+.price_in_btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--sp-2);
+    justify-content: flex-end;
+}
+  button.product-form__submit.button_with_prices {border-radius: 0;}
+
+.button_with_prices span.btn-text {
+    font-size: 1.4em;
+    justify-content: flex-start;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+button.product-form__submit.button_with_prices::after {
+    border-radius: 0 !important;
+}
+
+.product-form-wrapper:has(button.product-form__submit.button_with_prices) {
+    margin-top: 0;
+}
+
+span.best_value_variant {
+    transform: translate(0);
+    margin: 0;
+    position: relative;
+}
+.product__price .price__regular, .product__price .price__sale{
+    visibility: hidden;
+    position: absolute;
+  }
+  @media screen and (max-width: 476px){
+    .price_in_btn {
+      flex-wrap: wrap;
+    }
+     .main-wrapper-variant  .variant_stikcs_main, .variant_additional_text {
+       font-size: 14px;
+     }
+    
+    .variant_stikcs_main .variant_sticks_count {
+      font-size: 30px;
+    }
+    
+   .main-wrapper-variant  .variant_title {
+      font-size: 25px !important;
+    }
+    
+    .variant_title_main .variant_serving_label {
+      font-size: 14px;
+    }
+    
+   .variant_prices_main strong.regular_price_variant {
+      font-size: 14px;
+      text-wrap: nowrap;
+    }
+    
+    .variant_prices_main  small.compare_price_variant {
+      font-size: 12px;
+    }
+  }
+  
+  @media screen and (max-width: 599px){
+    .sticky-buy-button__variant .gap-2{
+      padding-left: 0 !important;
+    }
+    span.best_value_variant, .variant_additional_text {
+      font-size: 12px; 
+    }
+  }
+  button.product-form__submit.button_with_prices {
+    margin-top: 10px;
+}
+  .product-form__submit:hover span.price__regular.whitespace-nowrap {
+    color: #000;
+}
+  .product-form__submit:hover span.price_in_btn span.price__sale {
+    color: #f8aea9;
+}
+  .variant_name_text{
+    text-transform: uppercase;
+    text-wrap: nowrap;
+  }
+  @media screen and (max-width: 476px){
+    .variant_name_text{
+      text-wrap: initial;
+      
+    }
+  }
+.sticky-buy-button__variant button.button.button--primary{
+    width: 300px
+}
+</style>
+  <script defer="defer">
+    document.addEventListener('DOMContentLoaded', function(){
+      
+      function btn_price_update(){
+          var price_in_btn = document.querySelector('.price_in_btn');
+          var prod_price_el = price_in_btn.querySelector('.price__regular');
+          var sale_price_el = price_in_btn.querySelector('.price__sale');
+        if(prod_price_el){
+           var last_price =  prod_price_el.innerHTML.trim();
+          prod_price_el.innerHTML = '';
+          }
+          if(sale_price_el){
+            var last_sale_price = sale_price_el.innerHTML.trim();
+            sale_price_el.innerHTML = '';
+          }
+        setTimeout(function(){
+          const prod_price = document.querySelector('.product__price  .price__regular');
+          const sale_price = document.querySelector('.product__price  .price__sale');
+          if(prod_price_el && prod_price){
+            prod_price_el.innerHTML = prod_price.innerHTML.trim().substr('10');
+          }
+          if(sale_price_el && sale_price){
+            sale_price_el.innerHTML = sale_price.innerHTML.trim();
+          }else{
+             sale_price_el.innerHTML = '';
+          }
+        }, 900)
+      }
+      function btn_price_append(){
+        const prod_price = document.querySelector('.price__regular');
+        const sale_price = document.querySelector('.price__sale');
+        const add_to_cart = document.querySelector('.product-form__submit');
+        const new_el = document.createElement('div');
+        new_el.classList.add('price_in_btn');
+        if(prod_price){
+          prod_price.innerHTML = prod_price.innerHTML.trim().substring('10')
+        }
+        if(sale_price){
+          new_el.append(sale_price)
+        } else{
+         const new_span = document.createElement('span');
+          const classNames = ['price__sale', 'inline-flex', 'items-center', 'h-full', 'relative'];
+          new_span.classList.add(...classNames);
+          new_el.append(new_span);
+        }
+        new_el.append(prod_price)
+        add_to_cart.append(new_el)
+        add_to_cart.classList.add('button_with_prices')
+      }
+      setTimeout(function(){
+        const radios = document.querySelectorAll('variant-radios input[type="radio"]');
+        radios.forEach(function(radio){
+          radio.addEventListener('change', btn_price_update)
+        })
+      }, 500)
+      btn_price_append();
+    });
+  </script>
+{% endif %}

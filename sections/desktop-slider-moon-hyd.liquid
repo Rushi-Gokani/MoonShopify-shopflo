@@ -1,0 +1,161 @@
+
+<div class="desktop">
+  <div class="main-hyd">
+    <section class="drinks">
+      <div class="drink" id="logo-white">
+        <h2 class="drink-name"><img src="https://themoonstore.in/cdn/shop/files/Untitled_512_x_512_px.png?v=1665764264&width=70" alt="">
+        <div class="bottom-txt">500ml</div>
+        </h2>
+        <p class="drink-info"> <h3>25</h3> <span> calories </span> </p>
+        <p class="drink-info"><h3>0g</h3> <span> added sugar </span> </p>
+        <p class="drink-info info-bottom">Perfectly balanced electrolytes and plant-based ingredients</p>
+      </div>
+      <div class="drink blur">
+        <h2 class="drink-name">SPORTS DRINKS
+<div class="bottom-txt">500ml</div>
+
+        </h2>
+        <p class="drink-info"><h3>112</h3>  <span>calories </span> </p>
+        <p class="drink-info"><h3>27g</h3> <span> added sugar </span> </p>
+        <p class="drink-info info-bottom">Added sugar, low in electrolytes, and made with artificial ingredients</p>
+      </div>
+      <div class="drink blur">
+        <h2 class="drink-name">COCONUT WATER
+<div class="bottom-txt">500ml</div>
+
+        </h2>
+        <p class="drink-info"><h3>120</h3> <span> calories </span> </p>
+        <p class="drink-info"><h3>28g</h3>  <span>sugar </span> </p>
+        <p class="drink-info info-bottom">Unbalanced electrolytes (low sodium, high sugar and potassium)</p>
+      </div>
+      <div class="drink blur">
+        <h2 class="drink-name">OTHER HYDRATION MIXES
+<div class="bottom-txt">500ml</div>
+
+        </h2>
+        <p class="drink-info"><h3>45 </h3> <span>calories </span> </p>
+        <p class="drink-info"><h3>11g</h3> <span> added sugar </span> </p>
+        <p class="drink-info info-bottom">Synthetic ingredients and added sugars</p>
+      </div>
+  
+         <div class="drink blur">
+        <h2 class="drink-name">AERATED DRINKS
+<div class="bottom-txt">500ml</div>
+
+        </h2>
+        <p class="drink-info"><h3>45 </h3> <span>calories </span> </p>
+        <p class="drink-info"><h3>11g</h3> <span> added sugar </span> </p>
+        <p class="drink-info info-bottom">Synthetic ingredients and added sugars</p>
+      </div>
+    </section>
+    </div>
+  </div>
+    
+  
+  
+  {% schema %}
+  {
+  "name": "desktop-slider-hyd",
+  "settings": [],
+  "presets": [
+  {
+  "name": "desktop-slider-hyd",
+  "category": "ADVANCED LAYOUT"
+  }
+  ]
+  } 
+  {% endschema %}
+  <style>
+    .desktop .main-hyd {
+  background-image: url("https://www.curehydration.com/cdn/shop/files/Cure-Water_2200x_a0f2b887-5c10-4216-816d-46cc01c699e7_2000x.jpg?v=1645828876");
+
+  &.bottom-txt {
+    font-size: 14px;
+    margin-top: 10px;
+    font-weight: normal;
+  }
+
+  & #logo-white .bottom-txt,
+  & #logo-white .drink-name {
+    color: black;
+  }
+
+  & .drinks {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr) !important;
+    width: 80%;
+    margin: auto;
+    padding: 5% 3%;
+  }
+
+  & .drink {
+    backdrop-filter: blur(10px);
+    padding: 24px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    max-width: 100%;
+    border-top: 2px solid white;
+    border-bottom: 2px solid white;
+    border-right: 2px solid white;
+  }
+
+  & .blur h3,
+  & .blur p,
+  & .blur {
+    color: white;
+  }
+
+  & .drink-name {
+    height: 104px;
+    font-size: 20px;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 26px;
+    letter-spacing: 1px;
+    margin-top: 0px;
+    color: white;
+  }
+
+  & .drink-info {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+
+  & #logo-white {
+    background-color: white;
+  }
+
+  & .drink h3 {
+    margin-bottom: 5px;
+    font-size: 20px;
+    margin-top: 30px;
+  }
+
+  & .blur {
+    filter: blur(1);
+  }
+
+  & .info-bottom {
+    margin-top: 30px;
+  }
+
+  & .drink span {
+    font-size: 15px;
+  }
+
+  & {
+    display: block;
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .desktop:has(.main-hyd) {
+    display: none;
+  }
+}
+
+  </style>
+  
+  {% javascript %}
+  
+  
+  {% endjavascript %}
+  

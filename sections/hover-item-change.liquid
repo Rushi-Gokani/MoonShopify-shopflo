@@ -1,0 +1,170 @@
+
+    <div class="section-hover">
+      <div class="top-content-mobile">
+  <h2>Made with Real Ingredients.<br> Nothing Artificial.</h2>
+  <p>Sports drinks and other electrolyte replacements are full of added sugar and artificial ingredients. Moon Lunar Hydration is made with premium and plant-based ingredients and mixed in to tasty perfection.</p>
+</div>
+      <div id="content">
+      <div id="inner-content">  text</div>
+      </div>
+      <div class="static">
+<div class="right-top top-content-desk">
+  <h2>Made with Real Ingredients.<br> Nothing Artificial.</h2>
+  <p>Sports drinks and other electrolyte replacements are full of added sugar and artificial ingredients. Moon Lunar Hydration is made with premium and plant-based ingredients and mixed in to tasty perfection.</p>
+</div>
+
+        <div class="foo" id="first-data" data-image="https://cdn.shopify.com/s/files/1/0600/9343/1908/files/artboard-3-65c740964213cb63e3045ecc.png?v=1707558445">
+          Advanced Electrolyte Blend
+          <p class="content2"> Our unqiue blend containts 4x more electrolytes along with vitamins, antioxidants, magnesium, salts, and other nutrients.</p>
+        </div>
+        <div class="foo" data-image="https://cdn.shopify.com/s/files/1/0600/9343/1908/files/artboard-3-65c740ae4213cb63e3045ed2.png?v=1707558444">
+          Natural Salts
+          <p class="content2">Nature’s source of soc, which is a major electrolyte and imperative for proper hydration. Natural Salts are premium, unrefined and contains 72 trace minerals not found in table salt. </p>
+        </div>
+        <div class="foo" data-image="https://cdn.shopify.com/s/files/1/0600/9343/1908/files/artboard-3-65c7424a4213cb63e3045ed7.png?v=1707558445">
+        Non-GMO Citric Acid
+        <p class="content2">Used for added flavor and naturally found in citrus fruits. </p>
+        </div>
+        <div class="foo" data-image="https://cdn.shopify.com/s/files/1/0600/9343/1908/files/artboard-3-65c7426c4213cb63e3045edc.png?v=1707558445">
+       Fruit Extracts
+          <p class="content2"> Made from real fruits. added for flavor</p>
+        </div>
+        <div class="foo" data-image="https://cdn.shopify.com/s/files/1/0600/9343/1908/files/artboard-3-65c743d54213cb63e3045ee1.png?v=1707558445">
+         Sodium Citrate
+          <p class="content2">Sodium from citric acid. Derived from cassava root. Used for function and balanced taste.  </p>
+        </div>
+        <div class="foo" data-image="https://cdn.shopify.com/s/files/1/0600/9343/1908/files/artboard-3-65c743e74213cb63e3045ee6.png?v=1707558445">
+          Stevia Extracts
+          <p class="content2">Plant-based, sweetener with no sugar or calories. Despite the common misconception, stevia is not an artificial sweetener.  </p>
+        </div>
+        <div class="foo" data-image="https://cdn.shopify.com/s/files/1/0600/9343/1908/files/artboard-3-65c743f84213cb63e3045eeb.png?v=1707558446">
+          Vitamin Loaded
+          <p class="content2">Loaded with Minerals and Vitamin C,A,B3,B5,B6,B12 to nourish your thirst and body </p>
+        </div>
+        <div class="foo" data-image="https://cdn.shopify.com/s/files/1/0600/9343/1908/files/artboard-3-65c7441b4213cb63e3045ef1.png?v=1707558445">
+          Fruit Juice Powder & Natural Flavors
+          <p class="content2">Ensuring there's a delicious Lunar fruity flavor for everyone.</p>
+        </div>
+      </div>
+    </div>
+  <script
+      src="https://code.jquery.com/jquery-3.7.1.min.js"
+      integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      $(".foo").hover(
+        function () {
+          var text = $(this).children().text();
+          var imageUrl = $(this).data("image");
+          $("#content").css("background-image", 'url(' + imageUrl + ')');
+          $("#inner-content").text(text);
+        },
+        function () {
+          // Handle mouse out if needed
+        }
+      );
+      $("#first-data").trigger("mouseenter");
+    </script>
+
+
+{% schema %}
+{
+"name": "hover-item-change",
+"settings": [],
+"presets": [
+{
+"name": "hover-item-change",
+"category": "ADVANCED LAYOUT"
+}
+]
+}
+{% endschema %}
+{% stylesheet %}
+    .top-content-mobile{display:none !important; }
+      .foo {
+        font-size: 21px;
+        padding: 10px;
+        text-align: left;
+        cursor: pointer;
+        border-top: 1px solid #bdbdbd;
+      }
+
+      .foo p {
+        font-size: 18px;
+        display: none;
+      }
+
+      .static {
+        width: 50%;
+        display: flex;
+        justify-content: space-around;
+        flex-direction: column;
+        padding: 13px 22px 0px 0px
+      }
+      #content {
+        margin-right: 63px;
+        font-size: 24px;
+        color: white;
+        padding: 20px;
+        width: 100%;
+        background-size: cover;
+        transition: background-image 0.3s ease; 
+        /* background-size: contain;
+        background-repeat: no-repeat; */
+        display: flex;
+        align-items: end;
+      }
+.right-top{text-align: right;    margin-bottom: 22px;
+}
+
+      .section-hover {
+          border-top: 1px solid black;
+    display: flex;
+    justify-content: space-around;
+    width: 80%;
+    margin: auto;
+    padding-top: 50px;
+      }
+      .content2{width: 40%;}
+      #inner-content{    max-width: 50%;}
+
+@media only screen and (max-width: 600px){
+    .section-hover{
+      flex-direction:column;
+     width:100%;             
+    }
+    .static{width:100%;}
+    .right-top{order:0;padding-left:3px;margin-left:13px; }
+    #content{font-size:17px;}
+  .foo {
+    font-size: 17px;
+  }
+  .right-top h2{text-align: left;
+    margin-bottom: 11px;
+    font-size: 25px;}
+
+#content{height:340px;}
+  .top-content-desk{display:none !important;}
+   .top-content-mobile{    display: block!important;
+    text-align: right;
+    margin-bottom: 22px;
+    padding-right: 8px;
+    font-size: 15px;
+    line-height: 22px;}
+  
+ .top-content-mobile h2{
+       line-height: 30px;
+ }
+
+#content{order:3;}
+.top-content-mobile{order:1;}
+  .static{order:2;} 
+  
+  }
+
+  
+{% endstylesheet %}
+{% javascript %}
+
+{% endjavascript %}

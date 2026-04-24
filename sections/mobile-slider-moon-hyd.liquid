@@ -1,0 +1,239 @@
+
+
+
+<div class="mobile-container">
+    <div class="main-hyd">
+      <div class="static-column" id="logo-white">
+        <!-- Content for the static column -->
+        <h2 class="custom-drink-name"><img src="https://themoonstore.in/cdn/shop/files/Untitled_512_x_512_px.png?v=1665764264&width=70" alt=""></h2>
+        <p class="custom-drink-info"><h3>25</h3> <span> calories </span></p>
+        <p class="custom-drink-info"><h3 style="margin-top:27px;">0g</h3> <span> added sugar </span></p>
+        <p class="custom-drink-info info-bottom">Perfectly balanced electrolytes and plant-based ingredients</p>
+      </div>
+      <div class="slider-container">
+        <div class="slider">
+          <!-- Slider container for the other three columns -->
+          <div class="custom-drink custom-blur">
+            <!-- Content for the first slide in the slider -->
+            <h2 class="custom-drink-name">SPORTS DRINKS
+            <div class="bottom-txt">500ml</div></h2>
+            
+            <p class="custom-drink-info"><h3>112</h3>  <span>calories </span></p>
+            <p class="custom-drink-info"><h3>27g</h3> <span> added sugar </span></p>
+            <p class="custom-drink-info info-bottom">Added sugar, low in electrolytes, and made with artificial ingredients</p>
+          </div>
+          <div class="custom-drink custom-blur">
+            <!-- Content for the second slide in the slider -->
+            <h2 class="custom-drink-name">COCONUT WATER
+            <div class="bottom-txt">500ml</div></h2>
+            <p class="custom-drink-info"><h3>120</h3> <span> calories </span></p>
+            <p class="custom-drink-info"><h3>28g</h3>  <span>sugar </span></p>
+            <p class="custom-drink-info info-bottom">Unbalanced electrolytes (low sodium, high sugar and potassium)</p>
+          </div>
+          <div class="custom-drink custom-blur">
+            <!-- Content for the third slide in the slider -->
+            <h2 class="custom-drink-name">OTHER HYDRATION MIXES
+            <div class="bottom-txt">500ml</div></h2>
+            <p class="custom-drink-info"><h3>45 </h3> <span>calories </span></p>
+            <p class="custom-drink-info"><h3>11g</h3> <span> added sugar </span></p>
+            <p class="custom-drink-info info-bottom">Synthetic ingredients and added sugars</p>
+          </div>
+           <div class="custom-drink custom-blur">
+            <!-- Content for the third slide in the slider -->
+            <h2 class="custom-drink-name">Aerated Drinks
+            <div class="bottom-txt">500ml</div></h2>
+            <p class="custom-drink-info"><h3>45 </h3> <span>calories </span></p>
+            <p class="custom-drink-info"><h3>11g</h3> <span> added sugar </span></p>
+            <p class="custom-drink-info info-bottom">Synthetic ingredients and added sugars</p>
+          </div>
+        </div>
+        <div class="controls">
+          <!-- <div class="custom-control" onclick="prevSlide()">❮</div> -->
+          <div class="custom-control" onclick="nextSlide()">❯</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+{% schema %}
+{
+"name": "mobile-slider-hyd",
+"settings": [],
+"presets": [
+{
+"name": "mobile-slider-hyd",
+"category": "ADVANCED LAYOUT"
+}
+]
+}
+{% endschema %}
+<style>
+  .mobile-container {
+  display: none;
+}
+
+.mobile-container .main-hyd {
+  background-image: url("https://www.curehydration.com/cdn/shop/files/Cure-Water_2200x_a0f2b887-5c10-4216-816d-46cc01c699e7_2000x.jpg?v=1645828876");
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 90px 5%;
+
+  & .drinks {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  & .static-column {
+    flex: 0 0 100%;
+    backdrop-filter: blur(10px);
+    padding: 22px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    max-width: 47%;
+    border-top: 2px solid white;
+    border-bottom: 2px solid white;
+    border-right: 2px solid white;
+  }
+
+  & .slider-container {
+    overflow: hidden;
+    width: 100%;
+  }
+
+  & .slider {
+    display: flex;
+    width: 300%;
+    transition: transform 0.5s ease-in-out;
+  }
+
+  & .custom-drink {
+    flex: 0 0 33.33%;
+    backdrop-filter: blur(10px);
+    padding: 11px 7px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    max-width: 100%;
+    border-top: 2px solid white;
+    border-bottom: 2px solid white;
+    border-right: 2px solid white;
+  }
+
+  & .custom-drink h3,
+  .custom-drink p,
+  .custom-blur {
+    color: white;
+  }
+
+  & .custom-drink-name {
+    height: 89px;
+    font-size: 24px;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 26px;
+    letter-spacing: 1px;
+    margin-top: 0px;
+    color: white;
+  }
+
+  & .custom-drink-info {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+
+  & #logo-white {
+    background-color: white;
+  }
+
+  & .custom-drink h3 {
+    margin-bottom: 5px;
+    font-size: 30px;
+    margin-top: 30px;
+  }
+
+  & .custom-blur {
+    filter: blur(1);
+  }
+
+  & .info-bottom {
+    margin-top: 30px;
+  }
+
+  & .custom-drink span {
+    font-size: 15px;
+  }
+
+  & .controls {
+    display: flex;
+    justify-content: space-between;
+    position: absolute;
+    z-index: 99;
+    top: 65px;
+    right: 21px;
+  }
+
+  & .custom-control {
+    cursor: pointer;
+    font-size: 36px;
+    color: white;
+  }
+
+  .mobile {
+    display: none;
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .mobile-container {
+    display: block;
+    & .main-hyd{
+      & .drinks {
+        flex-direction: column;
+        width: 100%;
+      }
+      & .slider {
+        width: 100%;
+      }
+      & .custom-drink {
+        flex: 0 0 100%;
+        border-right: none;
+        position: relative;
+        padding: 11px 7px;
+      }
+    }
+  }
+}
+</style>
+
+
+{% javascript %}
+
+
+  
+$(document).ready(function() {
+      let currentSlide = 0;
+
+      const nextSlide = () => {
+        currentSlide = (currentSlide + 1) % 4;
+        updateSlider();
+      };
+
+      const prevSlide = () => {
+        currentSlide = (currentSlide - 1 + 4) % 4;
+        updateSlider();
+      };
+
+      const updateSlider = () => {
+        const slideWidth = $(".custom-drink").outerWidth();
+        const newPosition = -currentSlide * slideWidth;
+        $(".slider").css("transform", `translateX(${newPosition}px)`);
+      };
+
+      $(".custom-control").on("click", function() {
+        if ($(this).hasClass("next")) {
+          nextSlide();
+        } else {
+          prevSlide();
+        }
+      });
+    });
+{% endjavascript %}

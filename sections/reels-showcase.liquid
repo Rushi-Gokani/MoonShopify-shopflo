@@ -1,0 +1,347 @@
+{% comment %}
+  Reels Showcase Section - Ultra Isolated Version
+  No CSS conflicts, no theme interference
+{% endcomment %}
+
+{{ 'reels-showcase-isolated.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="reels-showcase-wrapper reels-showcase-wrapper-{{ section.id }}"
+  id="reels-showcase-{{ section.id }}"
+>
+  <div class="reels-container reels-container-{{ section.id }}">
+
+    <!-- Section Header -->
+    {% if section.settings.title != blank %}
+      <div class="reels-header reels-header-{{ section.id }}">
+        <h2 class="reels-title reels-title-{{ section.id }}">
+          {{ section.settings.title | escape }}
+        </h2>
+        {% if section.settings.description != blank %}
+          <div class="reels-desc reels-desc-{{ section.id }}">
+            {{ section.settings.description }}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <!-- Reels Grid -->
+    {% if section.blocks.size > 0 %}
+      <div class="reels-track-wrapper">
+        <button class="reels-arrow-btn reels-arrow-btn--left" type="button" aria-label="Scroll left">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+
+        <div class="reels-grid reels-grid-{{ section.id }}">
+        {% for block in section.blocks %}
+          {% if block.type == 'video_reel' %}
+            <div class="reels-item reels-item-{{ section.id }} reels-item-{{ block.id }}" {{ block.shopify_attributes }}>
+
+              <!-- Video Container -->
+              <div class="reels-video-container reels-video-container-{{ section.id }}">
+                {% if block.settings.video_source == 'uploaded' and block.settings.video != blank %}
+                  {{
+                    block.settings.video
+                    | video_tag:
+                      image_size: '800x',
+                      autoplay: block.settings.autoplay,
+                      loop: block.settings.loop,
+                      controls: false,
+                      muted: block.settings.muted,
+                      class: 'reels-video-' | append: block.id
+                  }}
+
+                  <button class="reels-mute-btn reels-mute-{{ block.id }}" type="button" aria-label="Toggle mute">
+                    <span class="reels-mute-on reels-mute-on-{{ block.id }} reels-hidden">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M11 5L6 9H2V15H6L11 19V5Z"/>
+                          <path d="M19.07 4.93C20.9447 6.80527 21.9979 9.34836 21.9979 12C21.9979 14.6516 20.9447 17.1947 19.07 19.07"/>
+                        </svg>
+                    </span>
+                    <span class="reels-mute-off reels-mute-off-{{ block.id }}">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M11 5L6 9H2V15H6L11 19V5Z"/>
+                          <path d="M23 9L17 15"/>
+                          <path d="M17 9L23 15"/>
+                        </svg>
+                    </span>
+                  </button>
+
+                {% elsif block.settings.video_source == 'url' and block.settings.video_url != blank %}
+                  {% liquid
+                    assign video_id = block.settings.video_url.id
+                    assign video_type = block.settings.video_url.type
+
+                    if video_type == 'youtube'
+                      assign embed_url = 'https://www.youtube.com/embed/' | append: video_id | append: '?rel=0'
+                      if block.settings.autoplay
+                        assign embed_url = embed_url | append: '&autoplay=1&mute=1'
+                      endif
+                      if block.settings.loop
+                        assign embed_url = embed_url | append: '&loop=1&playlist=' | append: video_id
+                      endif
+                    elsif video_type == 'vimeo'
+                      assign embed_url = 'https://player.vimeo.com/video/' | append: video_id | append: '?autoplay=0&muted=1'
+                      if block.settings.autoplay
+                        assign embed_url = embed_url | replace: 'autoplay=0', 'autoplay=1'
+                      endif
+                      if block.settings.loop
+                        assign embed_url = embed_url | append: '&loop=1'
+                      endif
+                    else
+                      assign embed_url = block.settings.video_url
+                    endif
+                  %}
+
+                  <iframe
+                    src="{{ embed_url }}"
+                    class="reels-iframe reels-iframe-{{ block.id }}"
+                    allow="autoplay; encrypted-media"
+                    allowfullscreen
+                    loading="lazy"
+                    title="{{ block.settings.video_alt | default: 'Product Video' | escape }}"
+                  ></iframe>
+
+                  <button class="reels-play-btn reels-play-{{ block.id }}" type="button" aria-label="Play video">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8 5v14l11-7z"/>
+                    </svg>
+                  </button>
+
+                {% else %}
+                  <div class="reels-placeholder reels-placeholder-{{ section.id }}">
+                    <div class="reels-placeholder-content reels-placeholder-content-{{ section.id }}">
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                      </svg>
+                      <p>Add a video</p>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- Product Information -->
+              <div class="reels-product reels-product-{{ section.id }}">
+                {% if block.settings.product != blank %}
+                  {% assign product = block.settings.product %}
+                  {% assign product_image = product.featured_image %}
+                  {% if product_image == blank and product.images.size > 0 %}
+                    {% assign product_image = product.images.first %}
+                  {% endif %}
+                  <a href="{{ product.url }}" class="reels-product-link reels-product-link-{{ section.id }}">
+                    <div class="reels-product-img-container reels-product-img-container-{{ section.id }}">
+                      {% if product_image != blank %}
+                        <img
+                          src="{{ product_image | image_url: width: 240 }}"
+                          loading="lazy"
+                          alt="{{ product_image.alt | default: product.title }}"
+                          class="reels-product-img reels-product-img-{{ block.id }}"
+                        >
+                      {% else %}
+                        <div class="reels-no-img reels-no-img-{{ section.id }}">No image</div>
+                      {% endif %}
+                    </div>
+
+                    <div class="reels-product-info reels-product-info-{{ section.id }}">
+                      <h3 class="reels-product-name reels-product-name-{{ section.id }}">
+                        {{ product.title | escape }}
+                      </h3>
+
+                      <div class="reels-product-price reels-product-price-{{ section.id }}">
+                        {% if product.compare_at_price > product.price %}
+                          <span class="reels-price-old reels-price-old-{{ section.id }}">
+                            {{ product.compare_at_price | money }}
+                          </span>
+                        {% endif %}
+
+                        <span class="reels-price-current reels-price-current-{{ section.id }}">
+                          {{ product.price | money }}
+                        </span>
+                      </div>
+                    </div>
+
+                    <span class="reels-arrow reels-arrow-{{ section.id }}">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                      </svg>
+                    </span>
+                  </a>
+                {% else %}
+                  <div class="reels-product-info reels-product-info-{{ section.id }}">
+                    <h3 class="reels-product-name reels-product-name-{{ section.id }}">
+                      Add a product to this reel
+                    </h3>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+        </div>
+
+        <button class="reels-arrow-btn reels-arrow-btn--right" type="button" aria-label="Scroll right">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+
+    {% else %}
+      <div class="reels-empty reels-empty-{{ section.id }}">
+        <div class="reels-empty-content reels-empty-content-{{ section.id }}">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <h3>No videos yet</h3>
+          <p>Add video reels to get started</p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{{ 'reels-showcase-isolated.js' | asset_url | script_tag }}
+
+<style>
+  /* Inline styles to prevent any external CSS conflicts */
+  #reels-showcase-{{ section.id }} {
+    margin: 40px 0;
+    isolation: isolate;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Reels Showcase Isolated",
+  "tag": "section",
+  "class": "reels-showcase-isolated-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "Shop the look"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Section Description"
+    },
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns on Desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "columns_mobile",
+      "label": "Columns on Mobile",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video_reel",
+      "name": "Video Reel",
+      "limit": 12,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Video Settings"
+        },
+        {
+          "type": "select",
+          "id": "video_source",
+          "label": "Video Source",
+          "options": [
+            {
+              "value": "uploaded",
+              "label": "Upload Video"
+            },
+            {
+              "value": "url",
+              "label": "External URL (YouTube/Vimeo)"
+            }
+          ],
+          "default": "uploaded"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video file"
+        },
+        {
+          "type": "video_url",
+          "id": "video_url",
+          "label": "Video URL",
+          "info": "Enter a YouTube or Vimeo URL",
+          "accept": ["youtube", "vimeo"]
+        },
+        {
+          "type": "checkbox",
+          "id": "autoplay",
+          "label": "Autoplay Video",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "loop",
+          "label": "Loop Video",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "muted",
+          "label": "Mute Video",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Product"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Reels Showcase Isolated",
+      "blocks": [
+        {
+          "type": "video_reel"
+        },
+        {
+          "type": "video_reel"
+        },
+        {
+          "type": "video_reel"
+        },
+        {
+          "type": "video_reel"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

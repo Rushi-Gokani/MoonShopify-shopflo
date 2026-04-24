@@ -1,0 +1,184 @@
+
+<div class="desktop">
+  <div class="main-energy">
+    <section class="drinks">
+      <div class="drink" id="logo-white">
+        <h2 class="drink-name"></h2>
+        <h3 class="drink-info">Dietary Suitability</h3>
+        <h3 class="drink-info">Added Sugar</h3>
+        <h3 class="drink-info">Sweetness Source</h3>
+        <h3 class="drink-info">Dietary Fibers</h3>
+        <h3 class="drink-info">Artificial Ingredients</h3>
+        <h3 class="drink-info">Protein & Fats</h3>
+      </div>
+      <div class="drink blur">
+        <h2 class="drink-name"><img src="https://themoonstore.in/cdn/shop/files/Untitled_512_x_512_px.png?v=1665764264&width=70" alt="Moon Enery bar | The Moon Store "></h2>
+        <h3 class="drink-info">Gluten-free, vegan options avaliable</h3>
+        <h3 class="drink-info">0g</h3>
+        <h3 class="drink-info">Natural sweetness from dates and fruits</h3>
+        <h3 class="drink-info">High in dietary fiber (3-4g)</h3>
+        <h3 class="drink-info">No artificial ingredients</h3>
+        <h3 class="drink-info">Contains natural Proteins and Healthy Fats.</h3>
+      </div>
+      <div class="drink blur">
+        <h2 class="drink-name">Typical Chocolate Bars / Energy Bars</h2>
+        <h3 class="drink-info">Often contains gluten and animal products</h3>
+        <h3 class="drink-info">10-15g</h3>
+        <h3 class="drink-info">Refined sugar and artifical sweeeteners</h3>
+        <h3 class="drink-info">Low in dietary fiber (1-2g)</h3>
+        <h3 class="drink-info">Contains artificial flavors and preservatives</h3>
+        <h3 class="drink-info">High in saturated Fats.</h3>
+      </div>
+    </section>
+    </div>
+  </div>
+
+  <style>
+    .desktop .main-energy {
+  background-image: url('https://cdn.shopify.com/s/files/1/0600/9343/1908/files/tdsmidjourney2_a_space_backdrop_with_stars__some_celestial_bodi_c40b973e-606d-404f-b986-6c3bca0ab65e.png');
+
+  &.bottom-txt {
+    font-size: 14px;
+    margin-top: 10px;
+    font-weight: normal;
+  }
+
+  & #logo-white .bottom-txt,
+  & #logo-white .drink-name {
+    color: black;
+  }
+
+  & .drinks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr) !important;
+    width: 80%;
+    margin: auto;
+    padding: 5% 3%;
+  }
+
+  & .drink {
+    backdrop-filter: blur(10px);
+    padding: 24px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    max-width: 100%;
+    border-top: 2px solid white;
+    border-bottom: 2px solid white;
+    border-right: 2px solid white;
+  }
+
+  & .blur h3,
+  & .blur p,
+  & .blur {
+    color: white;
+  }
+
+  & .drink-name {
+    max-height: 104px;
+    font-size: 20px;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+    margin-top: 0px;
+    color: white;
+            display: flex;
+        justify-content: center;
+        align-items: center;
+  }
+
+  & .drink-info {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+
+  & #logo-white {
+    background-color: white;
+  }
+
+  & .drink h3 {
+    margin-bottom: 5px;
+    font-size: 20px;
+    margin-top: 30px;
+  }
+
+  & .blur {
+    filter: blur(1);
+  }
+
+  & .info-bottom {
+    margin-top: 30px;
+  }
+
+  & .drink span {
+    font-size: 15px;
+  }
+
+  & {
+    display: block;
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .desktop:has(.main-energy) {
+    display: none;
+  }
+
+}
+  </style>
+<script defer>
+    document.addEventListener('DOMContentLoaded', function () {
+        function syncColumnHeights() {
+            var columns = document.querySelectorAll('.drink'); // Corrected to select .drink elements as columns
+            var rowCount = columns[0].children.length; // Get the number of cells in the first column
+
+            // Check if all columns have the same number of cells
+            var allSameLength = Array.from(columns).every(function (column) {
+                return column.children.length === rowCount;
+            });
+
+            if (!allSameLength) {
+                console.error('Columns do not have the same number of cells.');
+                return; // Exit if columns are not of equal length
+            }
+
+            // Iterate over each row
+            for (var i = 0; i < rowCount; i++) {
+                var maxHeight = 0;
+
+                // Find the maximum height of the cells in the current row
+                columns.forEach(function (column) {
+                    var cell = column.children[i]; // Corrected the typo from chil to children
+                    var cellHeight = cell.offsetHeight; // Get the height of the cell
+                    if (cellHeight > maxHeight) {
+                        maxHeight = cellHeight;
+                    }
+                });
+
+                // Set all cells in the current row to the maximum height
+                columns.forEach(function (column) {
+                    column.children[i].style.height = maxHeight + 'px';
+                });
+            }
+        }
+
+        syncColumnHeights();
+
+        window.addEventListener('resize', syncColumnHeights);
+    });
+
+
+</script>
+    
+  
+  
+  {% schema %}
+  {
+  "name": "Desktop Energy Bar Slider",
+  "settings": [],
+  "presets": [
+  {
+  "name": "Desktop Energy Bar Slider",
+  "category": "ADVANCED LAYOUT"
+  }
+  ]
+  } 
+  {% endschema %}
